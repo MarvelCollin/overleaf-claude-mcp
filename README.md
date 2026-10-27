@@ -28,11 +28,19 @@ If you only want to *use* the server, you do not need this repository at all. Re
 claude mcp add overleaf -- npx -y overleaf-claude-mcp@latest
 ```
 
-Then run `npm run login:paste` once from anywhere, or ask Claude to call `overleaf_set_session` with your `overleaf_session2` cookie, and you are done.
+Then paste your `overleaf_session2` cookie into `~/.overleaf-claude-mcp/cookie.txt` and save it, and you are done. See [Paste the cookie into a file](#paste-the-cookie-into-a-file).
 
 Because the registration resolves `@latest`, every Claude restart picks up the newest published version. There is nothing to pull and nothing to rebuild. Two things to know: it costs a registry lookup at startup, so a machine with no network will fail to start the server, and the AI detector that drives a real browser needs its Chromium once, with `npx playwright install chromium`.
 
 Everything below is for working on the server, or for running it from a clone.
+
+### Paste the cookie into a file
+
+The server creates `~/.overleaf-claude-mcp/cookie.txt` the first time it starts. On Windows that is `C:\Users\<you>\.overleaf-claude-mcp\cookie.txt`. Open it in any text editor, paste the `overleaf_session2` value on the empty line under the instructions, and save.
+
+The server checks that file on every Overleaf tool call. When the value in it changes, it is verified against Overleaf and saved as the session, so there is nothing to restart. When the session expires five days later, paste the new value over the old one and save again. Lines starting with `#` are ignored.
+
+If Overleaf rejects the value, the next tool call says so and names the file.
 
 ### Pass the cookie when you register
 
@@ -334,7 +342,7 @@ Narrow it with `severity`, `kind` and `file`, and page through it with `limit` a
 
 **Anything failing at all** — ask Claude for `overleaf_status` first. It reports whether the session is alive, when it expires, and what is selected, which usually identifies the problem immediately.
 
-**"No Overleaf session at ..."** — you have not signed in yet, or the session expired. Fastest fix from inside Claude: copy a fresh `overleaf_session2` cookie and ask Claude to call `overleaf_set_session` with it. Otherwise run `setup.cmd` again.
+**"No Overleaf session at ..."** — you have not signed in yet, or the session expired. Fastest fix: paste a fresh `overleaf_session2` cookie into `~/.overleaf-claude-mcp/cookie.txt` and save it, or ask Claude to call `overleaf_set_session` with it. Otherwise run `setup.cmd` again.
 
 **Session reuse says your browser is not signed in** — the browser was still running, so its cookie database was locked and could not be read. Close it completely, including any tray icon or "keep running in background" instance, then retry.
 
@@ -438,6 +446,7 @@ All optional. Copy `.env.example` to `.env` in this folder and it is loaded on s
 | `OVERLEAF_BASE_URL` | `https://www.overleaf.com` | Point at a self-hosted instance |
 | `OVERLEAF_HOME_DIR` | `~/.overleaf-claude-mcp` | Where the session and selection live |
 | `OVERLEAF_SESSION_FILE` | `$OVERLEAF_HOME_DIR/session.json` | |
+| `OVERLEAF_COOKIE_FILE` | `$OVERLEAF_HOME_DIR/cookie.txt` | File the user pastes a session cookie into |
 | `OVERLEAF_MAX_READ_CHARS` | `60000` | Point at which `overleaf_read_file` returns an outline instead |
 | `OVERLEAF_COMPILE_TTL_MS` | `120000` | How long a compile result is reused before recompiling |
 | `OVERLEAF_DOC_GREP_LIMIT` | `40` | Above this many docs, grep uses the archive |

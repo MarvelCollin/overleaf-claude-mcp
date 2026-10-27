@@ -1,4 +1,4 @@
-import { BASE_URL, USER_AGENT } from "../config.js";
+import { BASE_URL, COOKIE_FILE, USER_AGENT } from "../config.js";
 import { AuthError, SessionStore } from "../auth/session.js";
 import { listMetaNames, readMeta, readMetaJson } from "./html.js";
 import type {
@@ -68,7 +68,7 @@ export class OverleafClient {
 
     if (response.status === 401 || new URL(response.url).pathname.startsWith("/login")) {
       throw new AuthError(
-        `Overleaf redirected to login for ${pathname}. The saved session expired. Call overleaf_set_session with a fresh overleaf_session2 cookie, or run "npm run login".`,
+        `Overleaf redirected to login for ${pathname}. The saved session expired. Paste a fresh overleaf_session2 cookie into ${COOKIE_FILE} and save it, call overleaf_set_session with it, or run "npm run login".`,
       );
     }
     return response;

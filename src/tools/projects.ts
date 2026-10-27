@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { parseCookieInput, saveAndVerify } from "../auth/paste.js";
-import { BASE_URL, SESSION_COOKIE_NAMES } from "../config.js";
+import { BASE_URL, COOKIE_FILE, SESSION_COOKIE_NAMES } from "../config.js";
 import type { ProjectSummary } from "../overleaf/types.js";
 import { renderTree } from "../overleaf/tree.js";
 import { guard, text } from "./registry.js";
@@ -106,16 +106,16 @@ export const registerProjectTools: ToolModule = (server, ctx) => {
     },
     async () =>
       guard(async () => {
-        await ctx.adoptEnvCookie();
+        await ctx.adoptProvidedCookies();
         const found = await ctx.session.load();
         if (!found || !ctx.session.hasSessionCookie()) {
           return text(
-            `No session at ${ctx.session.filePath}.\nCall overleaf_set_session with a fresh ${SESSION_COOKIE_NAMES[0]} cookie, or run "npm run setup" in the overleaf-claude-mcp folder.`,
+            `No session at ${ctx.session.filePath}.\nPaste a fresh ${SESSION_COOKIE_NAMES[0]} cookie into ${COOKIE_FILE} and save it, call overleaf_set_session with it, or run "npm run setup" in the overleaf-claude-mcp folder.`,
           );
         }
         ctx.markSessionLoaded();
 
-        const lines: string[] = [`session file: ${ctx.session.filePath}`];
+        const lines: string[] = [`session file: ${ctx.session.filePath}`, `cookie file: ${COOKIE_FILE}`];
         const expiry = ctx.session.sessionExpiry();
         if (expiry) {
           const days = (expiry.getTime() - Date.now()) / 86_400_000;

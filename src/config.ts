@@ -21,6 +21,9 @@ export const HOME_DIR =
 export const SESSION_FILE =
   process.env.OVERLEAF_SESSION_FILE ?? path.join(HOME_DIR, "session.json");
 
+export const COOKIE_FILE =
+  process.env.OVERLEAF_COOKIE_FILE ?? path.join(HOME_DIR, "cookie.txt");
+
 export const USER_AGENT =
   process.env.OVERLEAF_USER_AGENT ??
   "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36";

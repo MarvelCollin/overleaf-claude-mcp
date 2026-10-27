@@ -81,7 +81,7 @@ Tell the user to restart Claude afterwards. MCP servers are only picked up at st
 
 ## Refreshing an expired session
 
-Once the server is registered, an expired session no longer needs a terminal. Ask the user for the cookie with the wording below, then call `overleaf_set_session` with it. The tool verifies the value against Overleaf before saving, and the running server picks it up without a restart. Never echo the value back.
+Once the server is registered, an expired session no longer needs a terminal. The user can paste the cookie into `~/.overleaf-claude-mcp/cookie.txt` themselves and save it; the server picks it up on the next tool call. Or ask the user for the cookie with the wording below, then call `overleaf_set_session` with it. The tool verifies the value against Overleaf before saving, and the running server picks it up without a restart. Never echo the value back.
 
 ## Verifying, in increasing cost
 
