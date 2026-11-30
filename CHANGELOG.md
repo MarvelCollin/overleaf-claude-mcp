@@ -6,6 +6,8 @@ All notable changes to this project are documented here. Format follows [Keep a 
 
 ### Added
 
+* `overleaf_settings`, which shows or changes a project's compiler and TeX Live version, so two copies of a paper can be compiled on the same toolchain
+* `overleaf_select_project` now reports the TeX Live version next to the compiler
 * `overleaf_set_session`, which replaces an expired session with a fresh browser cookie from inside Claude, verified against Overleaf before it is saved
 * `overleaf_check`, reporting dangling `ef`, undefined `\cite`, duplicate `\label` and uncited bibliography entries with the file and line of every occurrence
 * `limit`, `offset`, `severity`, `kind` and `file` on `overleaf_compile_log`, so a log with hundreds of warnings can be paged and narrowed instead of cut off at 40

@@ -1,6 +1,7 @@
 import { BASE_URL, COOKIE_FILE, USER_AGENT } from "../config.js";
 import { AuthError, SessionStore } from "../auth/session.js";
 import { listMetaNames, readMeta, readMetaJson } from "./html.js";
+import type { Compiler, TexLiveImage } from "./settings.js";
 import type {
   CompileOutputFile,
   CompileResult,
@@ -298,6 +299,24 @@ export class OverleafClient {
       headers: { accept: "application/json" },
     });
     return await response.json();
+  }
+
+  async texLiveImages(projectId: string): Promise<TexLiveImage[]> {
+    const html = await this.getHtml(`/project/${projectId}`);
+    const images = readMetaJson<TexLiveImage[]>(html, "ol-imageNames");
+    if (!images?.length) {
+      throw new Error(
+        `Could not read the TeX Live versions for project ${projectId}. Meta tags seen: ${listMetaNames(html).join(", ") || "none"}`,
+      );
+    }
+    return images;
+  }
+
+  async updateSettings(
+    projectId: string,
+    settings: { compiler?: Compiler; imageName?: string },
+  ): Promise<void> {
+    await this.sendJson(`/project/${projectId}/settings`, "POST", settings);
   }
 
   async compile(

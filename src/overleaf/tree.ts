@@ -63,6 +63,7 @@ export function buildTree(project: JoinedProject): ProjectTree {
     rootFolderId: root._id,
     rootDocId: project.rootDoc_id,
     compiler: project.compiler,
+    imageName: project.imageName,
     entries,
   };
 }

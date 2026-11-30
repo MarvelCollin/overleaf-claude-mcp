@@ -2,6 +2,7 @@ import { z } from "zod";
 import { parseCookieInput, saveAndVerify } from "../auth/paste.js";
 import { BASE_URL, COOKIE_FILE, SESSION_COOKIE_NAMES } from "../config.js";
 import type { ProjectSummary } from "../overleaf/types.js";
+import { COMPILERS, describeImage, matchImage } from "../overleaf/settings.js";
 import { renderTree } from "../overleaf/tree.js";
 import { guard, text } from "./registry.js";
 import type { ToolModule } from "./types.js";
@@ -73,7 +74,7 @@ export const registerProjectTools: ToolModule = (server, ctx) => {
         await ctx.state.set(chosen);
         const tree = await ctx.workspace.tree(chosen.id, true);
         return text(
-          `Selected "${chosen.name}" (${chosen.id})\ncompiler: ${tree.compiler ?? "unknown"}\nfiles: ${
+          `Selected "${chosen.name}" (${chosen.id})\ncompiler: ${tree.compiler ?? "unknown"}\nTeX Live: ${tree.imageName ?? "unknown"}\nfiles: ${
             tree.entries.filter((e) => e.type !== "folder").length
           }\n\n${renderTree(tree)}`,
         );
@@ -165,6 +166,48 @@ export const registerProjectTools: ToolModule = (server, ctx) => {
         const projects = await ctx.client.listProjects();
         lines.push(`${projects.length} project(s) visible.`);
         return text(lines.join("\n"));
+      }),
+  );
+
+  server.registerTool(
+    "overleaf_settings",
+    {
+      title: "Compiler and TeX Live version",
+      description:
+        "Show or change the project's LaTeX compiler and TeX Live version. With no compiler or texLive it reports the current values and the versions on offer. texLive accepts a year such as 2026 or a full image name such as texlive-full:2026.1.",
+      inputSchema: {
+        projectId: z.string().optional(),
+        compiler: z.enum(COMPILERS).optional(),
+        texLive: z.string().optional(),
+      },
+    },
+    async ({ projectId, compiler, texLive }) =>
+      guard(async () => {
+        const id = await ctx.activeProject(projectId);
+        const images = await ctx.client.texLiveImages(id);
+        const before = await ctx.workspace.tree(id, true);
+        const offered = images.filter((i) => i.allowed !== false).map((i) => i.imageDesc).join(", ");
+
+        if (!compiler && !texLive) {
+          return text(
+            `${before.name} (${id})\ncompiler: ${before.compiler ?? "unknown"}\nTeX Live: ${describeImage(images, before.imageName)}\navailable TeX Live: ${offered}`,
+          );
+        }
+
+        const imageName = texLive ? matchImage(images, texLive).imageName : undefined;
+        await ctx.client.updateSettings(id, { compiler, imageName });
+        ctx.workspace.invalidate(id);
+        ctx.artifacts.invalidate(id);
+
+        const after = await ctx.workspace.tree(id, true);
+        if ((compiler && after.compiler !== compiler) || (imageName && after.imageName !== imageName)) {
+          throw new Error(
+            `Overleaf accepted the request but the project still reports compiler ${after.compiler}, TeX Live ${after.imageName}.`,
+          );
+        }
+        return text(
+          `${after.name} (${id})\ncompiler: ${before.compiler ?? "unknown"} -> ${after.compiler ?? "unknown"}\nTeX Live: ${describeImage(images, before.imageName)} -> ${describeImage(images, after.imageName)}\nThe next compile uses these settings.`,
+        );
       }),
   );
 

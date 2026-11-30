@@ -2,6 +2,7 @@ import { checkReferences, stripComments } from "../overleaf/check.js";
 import { filterEntries, formatLog, parseLatexLog, reflow } from "../overleaf/latex-log.js";
 import { buildOutline } from "../overleaf/outline.js";
 import { isCompileArtifact } from "../overleaf/artifacts.js";
+import { describeImage, matchImage, type TexLiveImage } from "../overleaf/settings.js";
 import { extractProse, locateSentence } from "../detect/latex-text.js";
 import { check, report } from "./shared-checks.js";
 
@@ -70,7 +71,31 @@ What \textbf{really matters} is the data from \href{http://x.org}{the dataset}.
 \end{document}
 `;
 
+const IMAGES: TexLiveImage[] = [
+  { imageName: "texlive-full:2026.1", imageDesc: "2026", allowed: true },
+  { imageName: "texlive-full:2025.1", imageDesc: "2025", allowed: true },
+  { imageName: "texlive-full:2021.1", imageDesc: "2021 (Legacy)", allowed: true },
+  { imageName: "texlive-full:rolling", imageDesc: "Rolling TeXLive (Labs)", allowed: false },
+];
+
+function throws(fn: () => unknown): boolean {
+  try {
+    fn();
+    return false;
+  } catch {
+    return true;
+  }
+}
+
 function run(): void {
+  check("TeX Live year picks its image", matchImage(IMAGES, "2026").imageName === "texlive-full:2026.1");
+  check("TeX Live full image name is accepted", matchImage(IMAGES, "texlive-full:2025.1").imageDesc === "2025");
+  check("TeX Live prefix is ignored", matchImage(IMAGES, "TeX Live 2026").imageName === "texlive-full:2026.1");
+  check("legacy TeX Live matches by year", matchImage(IMAGES, "2021").imageName === "texlive-full:2021.1");
+  check("unknown TeX Live year is refused", throws(() => matchImage(IMAGES, "2030")));
+  check("TeX Live image not allowed is refused", throws(() => matchImage(IMAGES, "texlive-full:rolling")));
+  check("current image is described by year", describeImage(IMAGES, "texlive-full:2025.1") === "2025 (texlive-full:2025.1)");
+
   const parsed = parseLatexLog(LOG);
   const entries = parsed.entries;
   const find = (kind: string): (typeof entries)[number] | undefined =>

@@ -118,6 +118,7 @@ export interface ProjectTree {
   rootFolderId: string;
   rootDocId?: string;
   compiler?: string;
+  imageName?: string;
   entries: TreeEntry[];
 }
 

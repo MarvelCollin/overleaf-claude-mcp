@@ -224,6 +224,7 @@ If Claude does not reach for the tools, the usual causes are: you did not restar
 | `overleaf_list_projects` | List projects, marking the selected one |
 | `overleaf_select_project` | Pick the active project by id or name |
 | `overleaf_current_project` | Show which project is selected |
+| `overleaf_settings` | Show or change the compiler and TeX Live version |
 | `overleaf_list_files` | Full file and folder tree |
 | `overleaf_read_file` | Read a text file, with `startLine`/`endLine` paging and an `outline` mode |
 | `overleaf_read_image` | View a figure inline |
@@ -406,6 +407,8 @@ Confirmed live against a real account, not assumed:
 | Move | `POST /project/:id/:type/:entityId/move` | 204, body `{folder_id}` |
 | Delete | `DELETE /project/:id/:type/:entityId` | 204 |
 | Compile | `POST /project/:id/compile` | returns `outputFiles` and `clsiServerId` |
+| TeX Live versions | `GET /project/:id` | `ol-imageNames` meta tag |
+| Compiler and TeX Live | `POST /project/:id/settings` | body `{compiler, imageName}` |
 | Word count | `GET /project/:id/wordcount` | |
 | History | `GET /project/:id/updates?min_count=` | version ranges, authors, changed paths |
 | Version content | `GET /project/:id/diff?pathname=&from=V&to=V` | equal from and to returns the whole file |
